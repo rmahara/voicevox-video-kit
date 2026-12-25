@@ -24,7 +24,7 @@ FPS = 30
 FRAMES_PER_CALL = 10
 WIDTH, HEIGHT = 1920, 1080
 DEFAULT_ENGINE = "http://127.0.0.1:50021"
-DEFAULT_SPEAKER = 29  # No.7(ノーマル)
+DEFAULT_SPEAKER = 14  # 冥鳴ひまり(ノーマル)
 
 
 class KitError(Exception):
