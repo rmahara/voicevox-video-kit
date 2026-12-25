@@ -111,7 +111,7 @@ try {
     Install-Packages
 
     Write-Host "`n準備ができました。" -ForegroundColor Green
-    Write-Host '次は start-voicevox.bat を開いてから、docs\claude-guide.html の手順に進んでください。'
+    Write-Host '次は start-voicevox.bat を開いてから、docs\guide.html の手順に進んでください。'
 } catch {
     Write-Host "`nエラー: $($_.Exception.Message)" -ForegroundColor Red
     exit 1

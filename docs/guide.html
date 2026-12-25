@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Codeで説明動画を作る手順</title>
+<title>AIエージェントで説明動画を作る手順</title>
 <style>
   :root { --back: #f7f5ef; --card: #fff; --ink: #22333b; --sub: #5a6a70; --main: #1f7a5c; --pale: #dcebe4; --line: #d9ddd6; --warn: #fff3d6; }
   * { box-sizing: border-box; }
@@ -42,8 +42,9 @@
 </head>
 <body>
 <main>
-<h1>Claude Codeで説明動画を作る手順</h1>
-<p class="lead">作りたい内容を日本語で頼むと、Claude Codeが台本と絵を作り、VOICEVOXの声がついた動画にします。コードを書く必要はありません。</p>
+<h1>AIエージェントで説明動画を作る手順</h1>
+<p class="lead">作りたい内容を日本語で頼むと、AIエージェントが台本と絵を作り、VOICEVOXの声がついた動画にします。コードを書く必要はありません。</p>
+<p>この手順書の例はClaude Codeです。Codexなど、ファイルの編集とコマンドの実行ができるほかのAIエージェントでも、同じように頼めます。</p>
 
 <figure>
   <img src="images/sample.jpg" alt="見本の動画の1場面。「作り方は3つ」という見出しの下に、声を作る、絵を描く、合わせるの3つの箱が並び、下に字幕がある" width="1920" height="1080">
@@ -52,13 +53,13 @@
 
 <div class="roles">
   <div><h3>あなたがすること</h3><ul><li>何の動画かを伝える</li><li>できた動画を見て、聞く</li><li>直したい所を伝える</li></ul></div>
-  <div><h3>Claude Codeがすること</h3><ul><li>台本と絵を作る</li><li>VOICEVOXで声を作る</li><li>絵を確認して、動画にする</li></ul></div>
+  <div><h3>AIエージェントがすること</h3><ul><li>台本と絵を作る</li><li>VOICEVOXで声を作る</li><li>絵を確認して、動画にする</li></ul></div>
 </div>
 
 <nav aria-label="目次">
   <ol>
     <li><a href="#setup">準備する（初回だけ）</a></li>
-    <li><a href="#start">VOICEVOXとClaude Codeを起動する</a></li>
+    <li><a href="#start">VOICEVOXとAIエージェントを起動する</a></li>
     <li><a href="#ask">動画を頼む</a></li>
     <li><a href="#fix">見て、直してもらう</a></li>
     <li><a href="#publish">使う前に確認する</a></li>
@@ -78,22 +79,17 @@
 <p>Cドライブの空きが少ないときは、VOICEVOXの置き場所を指定できます。キットのフォルダでPowerShellを開いて実行します。</p>
 <div class="copy"><pre>.\install.bat D:\voicevox</pre></div>
 
-<h3>Claude Codeを入れる</h3>
-<p>PowerShellで実行します。すでに使っている場合は飛ばしてください。</p>
-<div class="copy"><pre>irm https://claude.ai/install.ps1 | iex</pre></div>
-<p>Claude Codeには、Pro、Max、Teamなどの有料の契約が必要です。無料プランでは使えません。くわしくは<a href="https://code.claude.com/docs/en/setup">公式の説明（英語）</a>にあります。</p>
-
-<h2 id="start">2. VOICEVOXとClaude Codeを起動する</h2>
+<h2 id="start">2. VOICEVOXとAIエージェントを起動する</h2>
 <ol>
   <li><code>start-voicevox.bat</code> をダブルクリックします。黒い画面が出るので、<strong>動画ができるまで閉じないでください</strong>。</li>
   <li>キットのフォルダをエクスプローラーで開き、何もない所を右クリックして「ターミナルで開く」を選びます。</li>
-  <li>次を入力して、Claude Codeを起動します。</li>
+  <li>AIエージェントを起動します。Claude Codeなら、次を入力します。Codexなら <code>codex</code> です。</li>
 </ol>
 <div class="copy"><pre>claude</pre></div>
-<p>初めてのときは、ログインの案内と、このフォルダを信頼するかの確認が出ます。<strong>必ずキットのフォルダで起動してください。</strong>別のフォルダだと、動画の作り方がClaude Codeに伝わりません。</p>
+<p>初めてのときは、このフォルダを信頼するかの確認が出ることがあります。<strong>必ずキットのフォルダで起動してください。</strong>別のフォルダだと、動画の作り方がAIエージェントに伝わりません。</p>
 
 <h2 id="ask">3. 動画を頼む</h2>
-<p><code>/make-video</code> の後に、<strong>テーマ、見る人、長さ</strong>を書きます。</p>
+<p><code>/make-video</code> の後に、<strong>テーマ、見る人、長さ</strong>を書きます。<code>/make-video</code> はClaude Codeでの書き方です。Codexなどでは、<code>/make-video</code> を外して、後ろの文だけを送ってください。</p>
 <div class="copy ask"><pre>/make-video 新人向けに、経費精算の流れを2分くらいで説明する動画を作って</pre></div>
 
 <h3>資料をもとに作る</h3>
@@ -107,10 +103,10 @@
 <h3>途中で許可を求められたら</h3>
 <p>ファイルを書くときやコマンドを動かすときに、実行してよいか聞かれます。内容を見て「Yes」を選びます。動画作りで主に使うのは <code>make.py</code> と <code>start-voicevox.bat</code> です。心当たりのないコマンドは「No」を選び、何のためのものか聞いてください。</p>
 
-<div class="note"><strong>渡す資料に注意：</strong>Claude Codeに読ませた資料の内容は、Anthropicのサービスに送られます。個人情報や社外秘の資料は、会社のルールを確認してから使ってください。VOICEVOXの声は、このPCの中だけで作ります。</div>
+<div class="note"><strong>渡す資料に注意：</strong>AIエージェントに読ませた資料の内容は、そのAIを提供する会社に送られます（Claude CodeならAnthropic、CodexならOpenAI）。個人情報や社外秘の資料は、会社のルールを確認してから使ってください。VOICEVOXの声は、このPCの中だけで作ります。</div>
 
 <h2 id="fix">4. 見て、直してもらう</h2>
-<p>動画は、Claude Codeが作ったフォルダの <code>out\movie.mp4</code> にできます。<strong>声は必ず自分の耳で聞いてください。</strong>Claude Codeは音を聞けないので、読み間違いに気づけないことがあります。</p>
+<p>動画は、AIエージェントが作ったフォルダの <code>out\movie.mp4</code> にできます。<strong>声は必ず自分の耳で聞いてください。</strong>AIエージェントは音を確認していないので、読み間違いに気づけないことがあります。</p>
 <p>直したい所は、場面や時間を付けて伝えます。</p>
 <div class="scroll"><table>
   <tr><th>直したいこと</th><th>頼み方の例</th></tr>
@@ -123,7 +119,7 @@
 
 <h2 id="publish">5. 使う前に確認する</h2>
 <ul>
-  <li><strong>内容</strong>：詳しい人に見てもらいます。Claude Codeの説明が間違っていることもあります。</li>
+  <li><strong>内容</strong>：詳しい人に見てもらいます。AIエージェントの説明が間違っていることもあります。</li>
   <li><strong>声の利用規約</strong>：声ごとに違います。最初の設定の「冥鳴ひまり」と「四国めたん」は、クレジット表記をすれば商用でも使えます（2026年12月25日に確認）。ほかの声は、使う前に規約を確認してください。</li>
   <li><strong>クレジット表記</strong>：動画の右下に自動で入ります。消さないでください。</li>
 </ul>
@@ -134,12 +130,11 @@
   <tr><th>症状</th><th>直し方</th></tr>
   <tr><td><code>install.bat</code> が途中で止まった</td><td>赤い文字の案内を読み、もう一度実行します。入ったものは飛ばし、ダウンロードは続きから始まります。</td></tr>
   <tr><td>「WindowsによってPCが保護されました」と出た</td><td>ネットから入手したバッチファイルに出る確認です。入手元が正しいことを確かめてから、「詳細情報」→「実行」を選びます。</td></tr>
-  <tr><td><code>/make-video</code> が出てこない</td><td>キットのフォルダで <code>claude</code> を起動し直します。</td></tr>
+  <tr><td><code>/make-video</code> が出てこない</td><td>キットのフォルダで <code>claude</code> を起動し直します。Claude Code以外では使わないので、文だけで頼みます。</td></tr>
   <tr><td>「VOICEVOXにつながりません」と出た</td><td><code>start-voicevox.bat</code> を開き、数秒待ってから、もう一度頼みます。</td></tr>
-  <tr><td><code>claude</code> が見つからない</td><td>PowerShellを開き直します。</td></tr>
   <tr><td>PCが重い</td><td>「<code>--parts 2</code> を付けて書き出して」と頼みます。時間は延びますが、軽くなります。</td></tr>
 </table></div>
-<p>Claude Codeを使わずに自分で作る方法は、<a href="https://github.com/rmahara/voicevox-video-kit#readme">README</a> にあります。</p>
+<p>AIエージェントを使わずに自分で作る方法は、<a href="https://github.com/rmahara/voicevox-video-kit#readme">README</a> にあります。</p>
 </main>
 <script>
 document.querySelectorAll('.copy').forEach(area => {
