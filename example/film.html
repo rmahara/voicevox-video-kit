@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>動画のプレビュー</title>
+<style>
+  body { margin: 0; background: #222; }
+  canvas { display: block; width: 100vw; max-height: calc(100vh - 54px); object-fit: contain; }
+  audio { display: block; width: 100%; }
+</style>
+<canvas width="1920" height="1080"></canvas>
+<audio controls src="out/narration.wav"></audio>
+<script src="out/timing.js"></script>
+<script>
+const ctx = document.querySelector('canvas').getContext('2d');
+const COLOR = { back: '#f7f5ef', ink: '#22333b', main: '#1f7a5c', pale: '#dcebe4', gray: '#a9b0ad' };
+
+// ---- 道具 ----
+// from秒からlength秒かけて 0→1 に変わる値。動きはすべてこれで作る。
+function ease(t, from, length = 0.5) {
+  const x = Math.min(1, Math.max(0, (t - from) / length));
+  return 1 - (1 - x) ** 3;
+}
+function text(value, x, y, size, color = COLOR.ink, align = 'center') {
+  ctx.font = `bold ${size}px "Yu Gothic UI", "Meiryo", sans-serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(value, x, y);
+}
+function box(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 24);
+  ctx.fill();
+}
+function withAlpha(alpha, paint) {
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  paint();
+  ctx.restore();
+}
+
+// ---- 場面の絵。script.json の scenes と同じ順に並べる ----
+// t は動画の先頭からの秒。lines[n].start で「n番目の文が始まった時」に合わせられる。
+const SCENES = [
+  (t, lines) => {
+    ['台本', '絵のコード'].forEach((name, i) => withAlpha(ease(t, lines[0].start + i * 0.8), () => {
+      box(260, 370 + i * 200, 480, 150, COLOR.pale);
+      text(name, 500, 445 + i * 200, 60);
+    }));
+    withAlpha(ease(t, lines[1].start), () => {
+      text('→', 910, 545, 120, COLOR.main);
+      box(1080, 420, 580, 250, COLOR.main);
+      text('動画', 1370, 545, 100, '#fff');
+    });
+  },
+  (t, lines) => {
+    ['声を作る', '絵を描く', '合わせる'].forEach((name, i) => {
+      const shown = ease(t, lines[i].start);
+      const isNow = t >= lines[i].start && (i === 2 || t < lines[i + 1].start);
+      withAlpha(0.2 + 0.8 * shown, () => {
+        box(170 + i * 550, 400, 480, 300, isNow ? COLOR.main : COLOR.pale);
+        text(i + 1, 410 + i * 550, 490, 90, isNow ? '#fff' : COLOR.main);
+        text(name, 410 + i * 550, 610, 64, isNow ? '#fff' : COLOR.ink);
+      });
+    });
+  },
+  (t, lines) => {
+    withAlpha(ease(t, lines[0].start), () => {
+      box(460, 330, 1000, 180, COLOR.pale);
+      text('読み間違い → 辞書に登録', 960, 420, 64);
+    });
+    withAlpha(ease(t, lines[1].start), () => {
+      text('他人事', 660, 660, 120);
+      text('＝', 960, 660, 90, COLOR.main);
+      text('ひとごと', 1270, 660, 100, COLOR.main);
+    });
+  },
+];
+
+// ---- 全体。書き出しでも、この draw(t) が1コマごとに呼ばれる ----
+function draw(t) {
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = COLOR.back;
+  ctx.fillRect(0, 0, 1920, 1080);
+  const found = TIMING.scenes.findIndex(s => t < s.end);
+  const index = found < 0 ? TIMING.scenes.length - 1 : found;
+  const scene = TIMING.scenes[index];
+
+  withAlpha(ease(t, scene.start, 0.4), () => {
+    text(scene.title, 120, 150, 76, COLOR.ink, 'left');
+    ctx.fillStyle = COLOR.main;
+    ctx.fillRect(120, 215, 160, 10);
+    SCENES[index](t, scene.lines);
+  });
+
+  const line = scene.lines.findLast(l => t >= l.start);
+  if (line) {
+    ctx.fillStyle = COLOR.ink;
+    ctx.fillRect(0, 890, 1920, 120);
+    text(line.text, 960, 950, 50, '#fff');
+  }
+  // 規約で必要なクレジット表記。消さないこと。
+  text(TIMING.credit, 1880, 1045, 30, COLOR.ink, 'right');
+}
+
+// ---- ブラウザで開いたときのプレビュー ----
+if (typeof TIMING === 'undefined') throw new Error('out/timing.js がありません。先に voice を実行してください。');
+const audio = document.querySelector('audio');
+(function loop() { draw(audio.currentTime); requestAnimationFrame(loop); })();
+</script>
+</html>
