@@ -10,11 +10,36 @@ film.html（絵と動き） ─→ Chrome ─→ 1コマずつの画像 ─┘
 
 声を1文ずつ作り、その長さをそのまま字幕の時間に使います。字幕の時間を手で合わせる作業はありません。
 
+## Claude Codeに頼んで作る
+
+[Claude Code](https://code.claude.com/docs/en/overview) があれば、台本も絵も書かずに作れます。セットアップの後、このフォルダで `claude` を起動して、次のように頼みます。
+
+```
+/make-video 新人向けに、経費精算の流れを2分くらいで説明する動画を作って
+```
+
+くわしい手順は `docs\claude-guide.html` にあります。キットを入れてから、ダブルクリックで開いてください。
+
 ## 1. セットアップ（初回だけ）
+
+1. このページの緑の「Code」ボタンから「Download ZIP」を選び、展開します。Gitがあれば `git clone https://github.com/rmahara/voicevox-video-kit.git` でもかまいません
+2. フォルダの中の `install.bat` をダブルクリックします
+3. 「準備ができました。」と出たら終わりです
+
+Python、Google Chrome、ffmpeg、VOICEVOXのうち、足りないものだけが入ります。VOICEVOXの約2GBをダウンロードするので、空き容量は約5.5GB必要です。途中で止まったら、もう一度実行してください。続きから始まります。
+
+VOICEVOXは、何も指定しなければキットの中の `voicevox` フォルダに入ります。場所を変えるときや、`D:\voicevox\VOICEVOX` のようにもう展開してあるときは、その親フォルダを指定します。
+
+```powershell
+.\install.bat D:\voicevox
+```
+
+<details>
+<summary>バッチファイルを使わずに、手で入れる場合</summary>
 
 PowerShellで実行します。空き容量は、VOICEVOXだけで約5GB必要です（展開後にzipを消せば約2.5GB）。
 
-### 必要なソフトを入れる
+#### 必要なソフトを入れる
 
 すでに入っているものは飛ばしてください。
 
@@ -27,7 +52,7 @@ winget install Gyan.FFmpeg
 
 終わったら、**PowerShellを開き直します**。開き直さないと、入れたコマンドが見つかりません。
 
-### VOICEVOXを入れる
+#### VOICEVOXを入れる
 
 置き場所は自由です。ここでは `D:\voicevox` に置きます。Dドライブがなければ、読み替えてください。
 
@@ -40,7 +65,7 @@ tar -xf voicevox-windows-cpu-0.26.3.zip
 
 新しい版は [VOICEVOXのリリースページ](https://github.com/VOICEVOX/voicevox/releases) にあります。
 
-### このキットを入れる
+#### このキットを入れる
 
 ```powershell
 cd D:\
@@ -50,18 +75,17 @@ py -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 ```
 
+この場合は、`start-voicevox.bat` の代わりに `D:\voicevox\VOICEVOX\vv-engine\run.exe` を起動してください。
+
+</details>
+
 ## 2. 見本の動画を作る
 
-**1つ目のPowerShell**で、VOICEVOXの音声エンジンを起動します。使っている間は閉じないでください。終わるときは `Ctrl + C` です。
+`start-voicevox.bat` をダブルクリックして、VOICEVOXの音声エンジンを起動します。使っている間は閉じないでください。終わるときは `Ctrl + C` です。
+
+次に、キットのフォルダでPowerShellを開き、動画を作ります。
 
 ```powershell
-D:\voicevox\VOICEVOX\vv-engine\run.exe
-```
-
-**2つ目のPowerShell**で、動画を作ります。
-
-```powershell
-cd D:\voicevox-video-kit
 .venv\Scripts\python make.py all example
 ```
 
@@ -109,12 +133,6 @@ start mymovie\film.html                              # ブラウザで声と絵�
 ```
 
 絵だけを直したときは、`voice` をやり直す必要はありません。
-
-### Claude Codeに頼む場合
-
-キットのフォルダでClaude Codeを開き、次のように頼みます。
-
-> README.md を読んで、example をもとに「〇〇の使い方」を新人向けに説明する2分くらいの動画を作って。script.json と film.html を書いて、still で全部の場面の絵を確認してから render して。
 
 ## 4. 読み間違いを直す
 
@@ -164,8 +182,8 @@ start mymovie\film.html                              # ブラウザで声と絵�
 
 | 症状 | 直し方 |
 |---|---|
-| `VOICEVOXにつながりません` | `run.exe` を起動し、数秒待ってからやり直す |
-| `ffmpeg が見つかりません` | PowerShellを開き直す |
+| `VOICEVOXにつながりません` | `start-voicevox.bat` を起動し、数秒待ってからやり直す |
+| `ffmpeg が見つかりません` | `install.bat` を実行し、PowerShellを開き直す |
 | `先に voice を実行してください` | `make.py voice フォルダ名` を実行する |
 | ブラウザで絵が出ない | `voice` を実行してから、ページを読み込み直す |
 | PCが重い | `render` に `--parts 2` を付けて、同時に書き出す数を減らす |

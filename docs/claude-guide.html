@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Codeで説明動画を作る手順</title>
+<style>
+  :root { --back: #f7f5ef; --card: #fff; --ink: #22333b; --sub: #5a6a70; --main: #1f7a5c; --pale: #dcebe4; --line: #d9ddd6; --warn: #fff3d6; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body { margin: 0; background: var(--back); color: var(--ink); font: 17px/1.85 "Yu Gothic UI", "Meiryo", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 56px 20px 96px; }
+  h1 { font-size: 38px; line-height: 1.35; margin: 0 0 12px; }
+  h2 { font-size: 26px; line-height: 1.4; margin: 64px 0 16px; padding-top: 20px; border-top: 4px solid var(--main); }
+  h3 { font-size: 19px; margin: 32px 0 8px; }
+  p, ul, ol { margin: 0 0 16px; }
+  a { color: var(--main); }
+  .lead { color: var(--sub); font-size: 18px; }
+  nav { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; margin: 32px 0; }
+  nav ol { margin: 0; padding-left: 1.4em; }
+  img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; display: block; }
+  figure { margin: 24px 0; }
+  figcaption { color: var(--sub); font-size: 15px; margin-top: 8px; }
+  .copy { position: relative; margin: 0 0 16px; }
+  pre { margin: 0; padding: 18px 96px 18px 20px; background: var(--ink); color: #fff; border-radius: 10px; font: 16px/1.7 Consolas, "Yu Gothic UI", "Meiryo", monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ask pre { background: var(--pale); color: var(--ink); font-family: "Yu Gothic UI", "Meiryo", sans-serif; }
+  .copy button { position: absolute; top: 10px; right: 10px; border: 0; border-radius: 6px; padding: 6px 12px; background: var(--main); color: #fff; font: bold 14px "Yu Gothic UI", "Meiryo", sans-serif; cursor: pointer; }
+  .copy button:focus-visible { outline: 3px solid #f0b429; }
+  code { background: var(--pale); border-radius: 4px; padding: 2px 6px; font-family: Consolas, "Yu Gothic UI", monospace; font-size: .93em; overflow-wrap: anywhere; }
+  .note { background: var(--warn); border-radius: 10px; padding: 16px 20px; margin: 0 0 16px; }
+  .scroll { overflow-x: auto; margin: 0 0 16px; }
+  table { border-collapse: collapse; width: 100%; background: var(--card); }
+  th, td { border: 1px solid var(--line); padding: 10px 14px; text-align: left; vertical-align: top; }
+  th { background: var(--pale); white-space: nowrap; }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 0 16px; }
+  .roles > div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; }
+  .roles h3 { margin: 0 0 8px; }
+  .roles ul { margin: 0; padding-left: 1.3em; }
+  @media (max-width: 640px) { .roles { grid-template-columns: 1fr; } h1 { font-size: 30px; } }
+  @media print { nav, .copy button { display: none; } pre { background: #fff; color: #000; border: 1px solid #999; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Claude Codeで説明動画を作る手順</h1>
+<p class="lead">作りたい内容を日本語で頼むと、Claude Codeが台本と絵を作り、VOICEVOXの声がついた動画にします。コードを書く必要はありません。</p>
+
+<figure>
+  <img src="images/sample.jpg" alt="見本の動画の1場面。「作り方は3つ」という見出しの下に、声を作る、絵を描く、合わせるの3つの箱が並び、下に字幕がある" width="1920" height="1080">
+  <figcaption>できあがる動画の例。見出し、図、字幕、声が入ります。右下は声のクレジット表記です。</figcaption>
+</figure>
+
+<div class="roles">
+  <div><h3>あなたがすること</h3><ul><li>何の動画かを伝える</li><li>できた動画を見て、聞く</li><li>直したい所を伝える</li></ul></div>
+  <div><h3>Claude Codeがすること</h3><ul><li>台本と絵を作る</li><li>VOICEVOXで声を作る</li><li>絵を確認して、動画にする</li></ul></div>
+</div>
+
+<nav aria-label="目次">
+  <ol>
+    <li><a href="#setup">準備する（初回だけ）</a></li>
+    <li><a href="#start">VOICEVOXとClaude Codeを起動する</a></li>
+    <li><a href="#ask">動画を頼む</a></li>
+    <li><a href="#fix">見て、直してもらう</a></li>
+    <li><a href="#publish">使う前に確認する</a></li>
+    <li><a href="#trouble">困ったとき</a></li>
+  </ol>
+</nav>
+
+<h2 id="setup">1. 準備する（初回だけ）</h2>
+
+<h3>キットを入れる</h3>
+<p>このキットのフォルダにある <code>install.bat</code> をダブルクリックします。Python、Google Chrome、ffmpeg、VOICEVOXのうち、足りないものが入ります。</p>
+<ul>
+  <li>約2GBをダウンロードするので、時間がかかります。空き容量は約5.5GB必要です。</li>
+  <li>途中で「変更を許可しますか」と出たら、内容を見て許可します。</li>
+  <li>「準備ができました。」と出たら終わりです。</li>
+</ul>
+<p>Cドライブの空きが少ないときは、VOICEVOXの置き場所を指定できます。キットのフォルダでPowerShellを開いて実行します。</p>
+<div class="copy"><pre>.\install.bat D:\voicevox</pre></div>
+
+<h3>Claude Codeを入れる</h3>
+<p>PowerShellで実行します。すでに使っている場合は飛ばしてください。</p>
+<div class="copy"><pre>irm https://claude.ai/install.ps1 | iex</pre></div>
+<p>Claude Codeには、Pro、Max、Teamなどの有料の契約が必要です。無料プランでは使えません。くわしくは<a href="https://code.claude.com/docs/en/setup">公式の説明（英語）</a>にあります。</p>
+
+<h2 id="start">2. VOICEVOXとClaude Codeを起動する</h2>
+<ol>
+  <li><code>start-voicevox.bat</code> をダブルクリックします。黒い画面が出るので、<strong>動画ができるまで閉じないでください</strong>。</li>
+  <li>キットのフォルダをエクスプローラーで開き、何もない所を右クリックして「ターミナルで開く」を選びます。</li>
+  <li>次を入力して、Claude Codeを起動します。</li>
+</ol>
+<div class="copy"><pre>claude</pre></div>
+<p>初めてのときは、ログインの案内と、このフォルダを信頼するかの確認が出ます。<strong>必ずキットのフォルダで起動してください。</strong>別のフォルダだと、動画の作り方がClaude Codeに伝わりません。</p>
+
+<h2 id="ask">3. 動画を頼む</h2>
+<p><code>/make-video</code> の後に、<strong>テーマ、見る人、長さ</strong>を書きます。</p>
+<div class="copy ask"><pre>/make-video 新人向けに、経費精算の流れを2分くらいで説明する動画を作って</pre></div>
+
+<h3>資料をもとに作る</h3>
+<p>資料の場所を書くと、読んでから台本を作ります。</p>
+<div class="copy ask"><pre>/make-video C:\資料\操作マニュアル.pdf を読んで、最初に覚える操作だけを3分で説明する動画を作って。見るのは初めて使う人です</pre></div>
+
+<h3>先に台本を確認する</h3>
+<p>内容を間違えたくない動画では、この頼み方がおすすめです。</p>
+<div class="copy ask"><pre>/make-video 問い合わせ対応の流れを2分で説明する動画。まず台本だけ見せて。私がOKと言ったら、絵と動画を作って</pre></div>
+
+<h3>途中で許可を求められたら</h3>
+<p>ファイルを書くときやコマンドを動かすときに、実行してよいか聞かれます。内容を見て「Yes」を選びます。動画作りで主に使うのは <code>make.py</code> と <code>start-voicevox.bat</code> です。心当たりのないコマンドは「No」を選び、何のためのものか聞いてください。</p>
+
+<div class="note"><strong>渡す資料に注意：</strong>Claude Codeに読ませた資料の内容は、Anthropicのサービスに送られます。個人情報や社外秘の資料は、会社のルールを確認してから使ってください。VOICEVOXの声は、このPCの中だけで作ります。</div>
+
+<h2 id="fix">4. 見て、直してもらう</h2>
+<p>動画は、Claude Codeが作ったフォルダの <code>out\movie.mp4</code> にできます。<strong>声は必ず自分の耳で聞いてください。</strong>Claude Codeは音を聞けないので、読み間違いに気づけないことがあります。</p>
+<p>直したい所は、場面や時間を付けて伝えます。</p>
+<div class="scroll"><table>
+  <tr><th>直したいこと</th><th>頼み方の例</th></tr>
+  <tr><td>読み間違い</td><td>「他人事」を「ひとごと」と読むようにして</td></tr>
+  <tr><td>絵</td><td>40秒あたりの図が分かりにくい。左から右へ流れる図にして</td></tr>
+  <tr><td>内容</td><td>3つ目の場面は、承認する人の説明を先にして</td></tr>
+  <tr><td>長さ・速さ</td><td>全体を1分半に縮めて。話す速さはそのままで</td></tr>
+  <tr><td>声</td><td>声を四国めたんに変えて</td></tr>
+</table></div>
+
+<h2 id="publish">5. 使う前に確認する</h2>
+<ul>
+  <li><strong>内容</strong>：詳しい人に見てもらいます。Claude Codeの説明が間違っていることもあります。</li>
+  <li><strong>声の利用規約</strong>：声ごとに違います。最初の設定の「冥鳴ひまり」と「四国めたん」は、クレジット表記をすれば商用でも使えます（2026年12月25日に確認）。ほかの声は、使う前に規約を確認してください。</li>
+  <li><strong>クレジット表記</strong>：動画の右下に自動で入ります。消さないでください。</li>
+</ul>
+<p>規約：<a href="https://voicevox.hiroshiba.jp/term/">VOICEVOX</a>、<a href="https://www.meimeihimari.com/terms-of-use">冥鳴ひまり</a>、<a href="https://zunko.jp/con_ongen_kiyaku.html">四国めたん</a></p>
+
+<h2 id="trouble">6. 困ったとき</h2>
+<div class="scroll"><table>
+  <tr><th>症状</th><th>直し方</th></tr>
+  <tr><td><code>install.bat</code> が途中で止まった</td><td>赤い文字の案内を読み、もう一度実行します。入ったものは飛ばし、ダウンロードは続きから始まります。</td></tr>
+  <tr><td>「WindowsによってPCが保護されました」と出た</td><td>ネットから入手したバッチファイルに出る確認です。入手元が正しいことを確かめてから、「詳細情報」→「実行」を選びます。</td></tr>
+  <tr><td><code>/make-video</code> が出てこない</td><td>キットのフォルダで <code>claude</code> を起動し直します。</td></tr>
+  <tr><td>「VOICEVOXにつながりません」と出た</td><td><code>start-voicevox.bat</code> を開き、数秒待ってから、もう一度頼みます。</td></tr>
+  <tr><td><code>claude</code> が見つからない</td><td>PowerShellを開き直します。</td></tr>
+  <tr><td>PCが重い</td><td>「<code>--parts 2</code> を付けて書き出して」と頼みます。時間は延びますが、軽くなります。</td></tr>
+</table></div>
+<p>Claude Codeを使わずに自分で作る方法は、<a href="https://github.com/rmahara/voicevox-video-kit#readme">README</a> にあります。</p>
+</main>
+<script>
+document.querySelectorAll('.copy').forEach(area => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'コピー';
+  button.addEventListener('click', async () => {
+    const source = area.querySelector('pre');
+    try {
+      await navigator.clipboard.writeText(source.textContent);
+      button.textContent = 'コピー済み';
+    } catch {
+      getSelection().selectAllChildren(source);
+      button.textContent = 'Ctrl+C で';
+    }
+    setTimeout(() => { button.textContent = 'コピー'; }, 1800);
+  });
+  area.append(button);
+});
+</script>
+</body>
+</html>
