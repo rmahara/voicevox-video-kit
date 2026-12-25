@@ -59,7 +59,7 @@ def find_speaker_name(engine, speaker):
     for person in json.loads(call_engine(engine, "GET", "/speakers")):
         if any(style["id"] == speaker for style in person["styles"]):
             return person["name"]
-    raise KitError(f"speaker {speaker} が見つかりません。README の「声を変える」を見てください。")
+    raise KitError(f"speaker {speaker} が見つかりません。make.py speakers で番号を確認してください。")
 
 
 def register_words(engine, words):
